@@ -1,5 +1,6 @@
 let currentTable = null;
 let dataTable = null;
+let currentColumnTypes = {};
 
 const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg'];
 
@@ -25,6 +26,108 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+function getColumnFilterType(sqliteType) {
+    const type = (sqliteType || '').toUpperCase();
+    if (type.includes('INT') || type.includes('REAL') ||
+        type.includes('NUMERIC') || type.includes('FLOAT') ||
+        type.includes('DOUBLE') || type.includes('DECIMAL')) {
+        return 'numeric';
+    }
+    if (type.includes('DATE') || type.includes('TIME') || type.includes('TIMESTAMP')) {
+        return 'date';
+    }
+    return 'text';
+}
+
+function createFilterRow(columns, columnTypes) {
+    const tr = document.createElement('tr');
+    tr.className = 'filter-row';
+
+    columns.forEach((col, index) => {
+        const th = document.createElement('th');
+        const filterType = getColumnFilterType(columnTypes[col]);
+
+        if (filterType === 'numeric') {
+            th.innerHTML = `
+                <div class="filter-range">
+                    <input type="number" class="filter-input filter-min" data-column="${index}" placeholder="Min">
+                    <input type="number" class="filter-input filter-max" data-column="${index}" placeholder="Max">
+                </div>
+            `;
+        } else if (filterType === 'date') {
+            th.innerHTML = `
+                <div class="filter-range">
+                    <input type="date" class="filter-input filter-min" data-column="${index}" title="From">
+                    <input type="date" class="filter-input filter-max" data-column="${index}" title="To">
+                </div>
+            `;
+        } else {
+            th.innerHTML = `
+                <input type="text" class="filter-input filter-text" data-column="${index}" placeholder="Filter...">
+            `;
+        }
+
+        tr.appendChild(th);
+    });
+
+    return tr;
+}
+
+function bindFilterEvents() {
+    $('.filter-text').on('keyup change', function() {
+        const colIndex = $(this).data('column');
+        const value = this.value;
+        dataTable.column(colIndex).search(value).draw();
+    });
+
+    $('.filter-min, .filter-max').on('keyup change', function() {
+        dataTable.draw();
+    });
+}
+
+$.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+    const filterRow = document.querySelector('.filter-row');
+    if (!filterRow) return true;
+
+    const minInputs = filterRow.querySelectorAll('.filter-min');
+    const maxInputs = filterRow.querySelectorAll('.filter-max');
+
+    for (let i = 0; i < minInputs.length; i++) {
+        const minInput = minInputs[i];
+        const maxInput = maxInputs[i];
+        const colIndex = parseInt(minInput.dataset.column);
+        const minVal = minInput.value;
+        const maxVal = maxInput.value;
+
+        if (!minVal && !maxVal) continue;
+
+        const cellValue = data[colIndex];
+
+        if (minInput.type === 'date') {
+            const cellDate = cellValue ? new Date(cellValue) : null;
+            if (minVal) {
+                const minDate = new Date(minVal);
+                if (!cellDate || cellDate < minDate) return false;
+            }
+            if (maxVal) {
+                const maxDate = new Date(maxVal);
+                maxDate.setHours(23, 59, 59, 999);
+                if (!cellDate || cellDate > maxDate) return false;
+            }
+        } else {
+            const cellNum = parseFloat(cellValue);
+            if (minVal !== '' && !isNaN(parseFloat(minVal))) {
+                if (isNaN(cellNum) || cellNum < parseFloat(minVal)) return false;
+            }
+            if (maxVal !== '' && !isNaN(parseFloat(maxVal))) {
+                if (isNaN(cellNum) || cellNum > parseFloat(maxVal)) return false;
+            }
+        }
+    }
+
+    return true;
+});
 
 async function loadTables() {
     try {
@@ -79,9 +182,11 @@ async function loadTableData(tableName, isQueryResult = false) {
         let data;
         if (isQueryResult) {
             data = tableName;
+            currentColumnTypes = {};
         } else {
             const response = await fetch(`/api/tables/${encodeURIComponent(tableName)}?limit=10000`);
             data = await response.json();
+            currentColumnTypes = data.column_types || {};
         }
 
         if (data.error) {
@@ -104,6 +209,11 @@ async function loadTableData(tableName, isQueryResult = false) {
         });
         thead.appendChild(headerRow);
 
+        if (!isQueryResult && Object.keys(currentColumnTypes).length > 0) {
+            const filterRow = createFilterRow(data.columns, currentColumnTypes);
+            thead.appendChild(filterRow);
+        }
+
         const tbody = document.querySelector('#data-table tbody');
         data.rows.forEach(row => {
             const tr = document.createElement('tr');
@@ -123,7 +233,8 @@ async function loadTableData(tableName, isQueryResult = false) {
             pageLength: 50,
             lengthMenu: [[25, 50, 100, 500, -1], [25, 50, 100, 500, 'All']],
             order: [],
-            dom: '<"top"lf>rt<"bottom"ip>',
+            orderCellsTop: true,
+            dom: '<"top"l>rt<"bottom"ip>',
             language: {
                 search: 'Filter:',
                 lengthMenu: 'Show _MENU_ rows',
@@ -138,6 +249,10 @@ async function loadTableData(tableName, isQueryResult = false) {
                 }
             }
         });
+
+        if (!isQueryResult) {
+            bindFilterEvents();
+        }
 
     } catch (error) {
         console.error('Error loading table data:', error);

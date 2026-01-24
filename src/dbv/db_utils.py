@@ -78,6 +78,7 @@ def get_table_data(
 
         schema = get_table_schema(table_name)
         columns = [col["name"] for col in schema]
+        column_types = {col["name"]: col["type"] for col in schema}
 
         query = f'SELECT * FROM "{table_name}"'
         if order_by and order_by in columns:
@@ -90,6 +91,7 @@ def get_table_data(
 
         return {
             "columns": columns,
+            "column_types": column_types,
             "rows": rows,
             "total": total,
             "offset": offset,

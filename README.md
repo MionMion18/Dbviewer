@@ -89,7 +89,7 @@ python -m dbv /path/to/database.db
 
 ### 対応ファイル形式
 
-`.db`, `.sqlite`, `.sqlite3`
+`.db`, `.sqlite`, `.sqlite3r
 
 ## API
 

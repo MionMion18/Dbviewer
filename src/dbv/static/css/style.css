@@ -433,3 +433,58 @@ table.dataTable tbody tr:hover td {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--text-secondary);
 }
+
+/* Filter Row Styles */
+.filter-row th {
+    background: var(--bg-secondary) !important;
+    padding: 8px 12px !important;
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-input {
+    width: 100%;
+    padding: 6px 8px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+}
+
+.filter-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.filter-input::placeholder {
+    color: var(--text-secondary);
+}
+
+.filter-range {
+    display: flex;
+    gap: 4px;
+}
+
+.filter-range .filter-input {
+    width: 50%;
+    min-width: 60px;
+}
+
+input[type="date"].filter-input {
+    cursor: pointer;
+}
+
+input[type="date"].filter-input::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}
+
+input[type="number"].filter-input {
+    -moz-appearance: textfield;
+}
+
+input[type="number"].filter-input::-webkit-outer-spin-button,
+input[type="number"].filter-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
