@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dbviewer"
+name = "dbv"
 version = "0.1.0"
 description = "A simple SQLite database viewer with web UI"
 readme = "README.md"
@@ -14,10 +14,10 @@ dependencies = [
 ]
 
 [project.scripts]
-dbviewer = "dbviewer.cli:main"
+dbv = "dbv.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-dbviewer = ["templates/*.html", "static/css/*.css", "static/js/*.js"]
+dbv = ["templates/*.html", "static/css/*.css", "static/js/*.js"]
