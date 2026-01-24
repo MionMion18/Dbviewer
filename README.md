@@ -15,6 +15,7 @@ SQLiteデータベースをブラウザで閲覧するシンプルなWebビュ�
 ## 必要要件
 
 - Python 3.9以上
+- 対応OS: macOS, Linux, Windows（※Windowsは未テスト）
 
 ## インストール
 
@@ -58,7 +59,33 @@ python -m dbv /path/to/database.db
 | オプション | 説明 | デフォルト |
 |-----------|------|-----------|
 | `-p, --port` | サーバーのポート番号 | 5555 |
+| `-b, --browser` | 使用するブラウザ | chrome |
 | `--no-browser` | ブラウザを自動で開かない | false |
+
+### 設定ファイル
+
+初回実行時に設定ファイルが自動生成されます。
+
+**設定ファイルの場所:**
+- macOS/Linux: `~/.config/dbv/config.json`
+- Windows: `%APPDATA%\dbv\config.json`
+
+**設定例:**
+```json
+{
+  "browser": "chrome",
+  "port": 5555,
+  "no_browser": false
+}
+```
+
+| 設定項目 | 説明 | 値の例 |
+|---------|------|-------|
+| `browser` | 使用するブラウザ | `chrome`, `edge`, `safari`, `firefox` |
+| `port` | サーバーのポート番号 | `5555`, `8080` |
+| `no_browser` | ブラウザを自動で開かない | `true`, `false` |
+
+コマンドラインオプションは設定ファイルより優先されます。
 
 ### 対応ファイル形式
 
@@ -115,6 +142,18 @@ dependencies = [
 pipx list             # インストール済みパッケージ確認
 pipx uninstall dbv    # アンインストール
 pipx reinstall dbv    # 再インストール
+```
+
+### 完全アンインストール
+
+設定ファイルも含めて完全に削除する場合：
+
+```bash
+# macOS/Linux
+pipx uninstall dbv && rm -rf ~/.config/dbv
+
+# Windows (PowerShell)
+pipx uninstall dbv; Remove-Item -Recurse -Force "$env:APPDATA\dbv"
 ```
 
 ## ライセンス
