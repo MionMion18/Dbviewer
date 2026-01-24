@@ -100,7 +100,7 @@ python -m dbv /path/to/database.db
 | `/api/tables/<table>` | GET | テーブルデータ取得 |
 | `/api/tables/<table>/schema` | GET | テーブルスキーマ取得 |
 | `/api/query` | POST | SQLクエリ実行（SELECTのみ） |
-| `/api/export/<table>` | GET | エクスポート（`?format=csv|json`） |
+| `/api/export/<table>` | GET | エクスポート（`?format=csv` または `json`） |
 
 ## プロジェクト構造
 
