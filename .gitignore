@@ -31,4 +31,5 @@ Thumbs.db
 htmlcov/
 
 # Test database
+img/
 test.db
